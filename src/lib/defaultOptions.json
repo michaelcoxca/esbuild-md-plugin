@@ -1,0 +1,7 @@
+{
+	"sanitize": true,
+	"generateManifest": false,
+	"manifestName": "manifest.json",
+	"manifestType": "json"
+	
+}

@@ -1,11 +1,11 @@
 import * as esbuild from "esbuild";
-import markdownPlugin from "../dist/index.js";
+import markdownPlugin from "./../dist/index";
 import { describe, test } from "vitest";
 
 
 
 	describe("Test loaders when compiling markdown file", async () => {
-		const loaders = ["text", "json", "file", "copy"];
+		const loaders = ["text", "js", "file", "copy"];
 		let res;
 		for (const loader of loaders) {
 			await test(`testing loader: ${loader}`, async () => {
@@ -25,12 +25,12 @@ import { describe, test } from "vitest";
 		await test("Save file using loader:file", async () => {
 			
 			res = await esbuild.build({
-				entryPoints: [ '__test__/src/example.ts'],
+				entryPoints: [ '__test__/src/assets/example.md','__test__/src/manifest.ts'],
 				bundle:true,
 				write:true,
 				sourcemap:true,
 				plugins:[markdownPlugin({generateManifest:true, manifestType:"virtualmodule"})],
-				loader:{".md": "file",
+				loader:{".md": "js",
 				".html": "copy",
 				".ts": "ts"},
 				outdir:"__test__/dist/"

@@ -1,28 +1,31 @@
 import esbuild from 'esbuild';
-
+import pkg from "./package.json" with {type:"json"};
 const isDev = (process.argv.includes('--dev') | (process.env.NODE_ENV == "development")) > 0 ? true:false;
 if (isDev) {
 	console.log("Building in development mode!");
 }
 
 const config = {
-  entryPoints: ["./src/index.ts", "./src/runtime.ts"],
+  entryPoints: ["./src/index.ts","./src/lib/*.ts", "./src/lib/defaultOptions.json"],
   format:"esm",
-  //outfile: `./dist/index.${formats[i]}.js`
+  minify:!isDev,
   outdir:"./dist",
-  logLevel: "info",
+  logLevel: isDev ? "error":"info",
   sourcemap: isDev,
-  	loader: {
-		".d.ts": "copy"
-	}
+  loader: {
+	  ".json": "copy"
+	  },
 };
 
 async function build() {
 	console.log("Running esbuild.");
 	const start = performance.now(); 
-	
+	try {
 	await esbuild.build(config);
-	
+	} catch (err) {
+		console.error("Failed to build.");
+		throw err;
+	}
 	const end = performance.now(); 
 	const d = end - start; 
 	console.log(`Operation took ${d.toFixed(3)} milliseconds`);
