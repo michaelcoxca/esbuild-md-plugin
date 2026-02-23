@@ -25,7 +25,7 @@ import { describe, test } from "vitest";
 		await test("Save file using loader:file", async () => {
 			
 			res = await esbuild.build({
-				entryPoints: [ '__test__/src/assets/example.md','__test__/src/manifest.ts'],
+				entryPoints: [ '__test__/src/assets/example.md'],
 				bundle:true,
 				write:true,
 				sourcemap:true,

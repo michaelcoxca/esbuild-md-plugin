@@ -21,6 +21,7 @@ export interface EsbuildOptions {
 export interface FrontMatter {
 	title:string;
 	slug:string;
+	type:string;
 }
 export interface ManifestData {
 	filename:string;
