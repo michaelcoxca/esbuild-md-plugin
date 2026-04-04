@@ -13,20 +13,24 @@ import { TextDecoder } from "util";
 import { readFile  } from "node:fs/promises";
 
 import { parse, MarkedOptions } from "marked";
-import matter from "gray-matter";
+import matter, {GrayMatterFile} from "gray-matter";
 import { JSDOM } from "jsdom";
 import DOMPurify from "dompurify";
 import {glob }from "glob";
 
+
 const window = new JSDOM('').window;
 const purify = DOMPurify(window);
-import PluginMD from "./lib/PluginMD.js";
-export * as Interfaces from "./lib/interfaces.js";
+
+import Plugin from "./lib/PluginMD.js";
+
+import {FrontMatter} from "./lib/interfaces.js";
+
 
 export default (options?: Interfaces.PluginOptions) => ({
   name: "markdown",
   setup(build) {
-	const pluginmd = new PluginMD(build.initialOptions, options);
+	const plugin = new Plugin(build.initialOptions, options);
 
 	let manifest:Interfaces.MarkdownManifest = {};
 	
@@ -34,7 +38,7 @@ export default (options?: Interfaces.PluginOptions) => ({
 
 	 
 	 //let esbuild take over
-	//if (pluginmd.mdLoader == "file" || pluginmd.mdLoader == "copy" ) return undefined;
+	//if (plugin.mdLoader == "file" || plugin.mdLoader == "copy" ) return undefined;
 	 
 	//md-manifest
 		build.onResolve({filter: /^esbuild-plugin-md-manifest$/}, (args) => {
@@ -56,7 +60,7 @@ export default (options?: Interfaces.PluginOptions) => ({
 			});
 
 			let fileMap = files.map( file => {
-					//const relPath = path.relative(pluginmd.paths.projectRoot, file);
+					//const relPath = path.relative(plugin.paths.projectRoot, file);
 					let frontmatter = matter.read(file);
 					const slug = frontmatter.data.slug || path.basename(file);
 					
@@ -74,7 +78,7 @@ export default (options?: Interfaces.PluginOptions) => ({
 
 			return { 
 				contents, loader: 'js',
-				resolveDir: pluginmd.paths.absWorkingDir
+				resolveDir: plugin.paths.absWorkingDir
 			};				
 	  });
 	
@@ -98,10 +102,10 @@ export default (options?: Interfaces.PluginOptions) => ({
 
 	
 	  //path relative to project root...
-	  let relPath = path.relative(pluginmd.paths.projectRoot, filePath);
+	  let relPath = path.relative(plugin.paths.projectRoot, filePath);
 
 	  
-		if(pluginmd.mdLoader == "js") relPath = relPath.replace(/\.md$/, '.json');
+		if(plugin.mdLoader == "js") relPath = relPath.replace(/\.md$/, '.json');
 	  
 	  	  let parts = relPath.split(path.sep);
 
@@ -114,11 +118,11 @@ export default (options?: Interfaces.PluginOptions) => ({
 
 	  
 	  //create file path for browser
-	   const urlPath = path.relative(pluginmd.paths.outdir, cleanRelPath).split(path.sep).join('/');
+	   const urlPath = path.relative(plugin.paths.outdir, cleanRelPath).split(path.sep).join('/');
 	   //URL needs a dummy base url for some reason?
 	   const url = new URL(urlPath, "http://example.com").pathname;
 		
-	   const writePath = path.join(pluginmd.paths.projectRoot, cleanRelPath);
+	   const writePath = path.join(plugin.paths.projectRoot, cleanRelPath);
 
       return {
         path: filePath,
@@ -133,43 +137,47 @@ export default (options?: Interfaces.PluginOptions) => ({
 	  const fileName = path.basename(args.path);
       const rawText = new TextDecoder().decode(await readFile(args.path));  
 	  
-	  const frontMatter = matter(rawText);
-	  
-      const markdownRawHtml = parse(frontMatter.content, options?.markedOptions);
-	  
+	  const frontMatter:GrayMatterFile<string> = matter(rawText);
 
-	  const markdownHtml = pluginmd.options.sanitize ? purify.sanitize(markdownRawHtml as any) : markdownRawHtml;
+      const rawHtml = await parse(frontMatter.content, options?.markedOptions);
 
-	  switch (pluginmd.mdLoader) {
+	  let parsedHtml = rawHtml;
+
+	  if (plugin.options.sanitize) {
+		 parsedHtml = purify.sanitize(rawHtml);
+	  }
+
+	  switch (plugin.mdLoader) {
 		  default:
 		  case "text":
 			return {
-				contents:markdownHtml,
+				contents:parsedHtml,
 				loader: "text"
 			}
 		  break;
 		  case "json":
-			  return {
-				contents: JSON.stringify({
-				  html: markdownHtml,
+			  let md = {
+				  html: parsedHtml,
 				  raw: rawText,
-				  filename: fileName,
-				  frontmatter: frontMatter.data as Interfaces.FrontMatter
-				}),
+				  fileName: fileName,
+				  frontMatter: frontMatter.data as Interfaces.FrontMatter
+			  }
+			  return {
+				contents: JSON.stringify(md),
 				loader: "json"
 			}; 		
 			break;
 		 case "js":
-					if (pluginmd.esbuildOptions.write) {
-						const savedFile = await saveFile(args.pluginData.writePath, {filename:fileName, html: markdownHtml, raw: "", frontmatter: frontMatter.data,path:args.pluginData.originalPath});			
+					if (plugin.esbuildOptions.write) {
+						const savedFile = await saveFile(args.pluginData.writePath, {filename:fileName, html: parsedHtml, raw: "", frontmatter: frontMatter.data,path:args.pluginData.originalPath});
 						const url = frontMatter.data.slug || fileName.replace(/\.md$/,'');
 						if(savedFile) manifest[url] = {
-							filename:fileName, 
-							frontmatter:frontMatter.data, 
+							fileName:fileName,
+							frontMatter:frontMatter.data as FrontMatter,
 							location:args.pluginData.url, 
 							path:args.pluginData.originalPath
 							
-							} as  Interfaces.ManifestData;
+							}
 					}
 					
 
@@ -191,9 +199,9 @@ export default (options?: Interfaces.PluginOptions) => ({
         console.error('❌ Build failed with errors.');
       } else {
         console.log('✔ Build completed.');
-		if (pluginmd.options.generateManifest && pluginmd.options.manifestType == "json") {
+		if (plugin.options.generateManifest && plugin.options.manifestType == "json") {
 		console.log('Generating site manifest.');	
-		const manifestWritePath = path.join(pluginmd.paths.projectRoot, pluginmd.options.manifestName);
+		const manifestWritePath = path.join(plugin.paths.projectRoot, plugin.options.manifestName);
 
 			const savedManifest = await saveFile(manifestWritePath, JSON.stringify(manifest));
 			

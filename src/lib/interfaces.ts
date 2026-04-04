@@ -23,14 +23,14 @@ export interface FrontMatter {
 	slug:string;
 	type:string;
 }
-export interface ManifestData {
-	filename:string;
-	frontmatter:FrontMatter;
+export interface Metadata {
+	fileName:string;
+	frontMatter:FrontMatter;
 	location:string;
 	path:string;
 }
 export interface MarkdownManifest {
-	[slug:string]:ManifestData;
+	[slug:string]:Metadata;
 }
 export interface Markdown {
 	filename:string;
