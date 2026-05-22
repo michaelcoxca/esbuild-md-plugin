@@ -1,12 +1,12 @@
 import esbuild from 'esbuild';
 import pkg from "./package.json" with {type:"json"};
-const isDev = (process.argv.includes('--dev') | (process.env.NODE_ENV == "development")) > 0 ? true:false;
+const isDev = (process.argv.includes('--dev') | (process.env.NODE_ENV === "development")) > 0;
 if (isDev) {
 	console.log("Building in development mode!");
 }
 
 const config = {
-  entryPoints: ["./src/index.ts","./src/lib/*.ts", "./src/lib/defaultOptions.json"],
+  entryPoints: ["./src/index.ts","./src/Plugin.ts","./src/handlers/*.ts", "./src/lib/defaultOptions.json"],
   format:"esm",
   minify:!isDev,
   outdir:"./dist",

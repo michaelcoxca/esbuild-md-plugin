@@ -1,7 +1,20 @@
-import * as Interfaces from "./interfaces.js";
-import defaultOptions from "./defaultOptions.json" with {type:"json"};
+import * as Interfaces from "./lib/interfaces.js";
+import defaultOptions from "./lib/defaultOptions.json" with {type:"json"};
 import path from "node:path";
-export default class PluginMD {
+
+export interface PluginData {
+	esbuildOptions: Interfaces.EsbuildOptions;
+	options: Interfaces.PluginOptions;
+	mdLoader:string;
+	paths: {
+		absWorkingDir:string;
+		outdir:string;
+		outbase:string;
+		projectRoot:string;
+	};
+}
+
+export default class Plugin implements PluginData {
 	esbuildOptions: Interfaces.EsbuildOptions;
 	options: Interfaces.PluginOptions;
 	mdLoader:string;
@@ -19,7 +32,13 @@ export default class PluginMD {
 			...defaultOptions as unknown as Interfaces.EsbuildOptions,...options
 		};
 
-		this.mdLoader = this.esbuildOptions.loader ? this.esbuildOptions.loader[".md"] || "js" : "js";
+		//this.mdLoader = this.esbuildOptions.loader ? this.esbuildOptions.loader[".md"] || "js" : "js";
+		this.mdLoader = "js";
+		if (this.esbuildOptions.loader) {
+			if (this.esbuildOptions.loader[".md"]){
+				this.mdLoader = this.esbuildOptions.loader[".md"];
+			}
+		}
 
 		const absWorkingDir = this.esbuildOptions.absWorkingDir || process.cwd();
 		

@@ -2,7 +2,7 @@
 //virtual module to handle importing of .md files dynamically during runtime
 export default function lazyLoad (url) {
 	let jsonData = null;
-	let promise = null;
+	let promise:Promise<void|object>|null = null;
 	return new Proxy({}, {
 		get(target,prop) {
 			if (prop == "then") {

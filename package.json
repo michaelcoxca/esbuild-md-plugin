@@ -27,29 +27,33 @@
     "access": "public"
   },
   "scripts": {
-    "dev": "npm run type-check && node esbuild.config.mjs --dev && npm run test",
-    "type-check": "tsc --project tsconfig.json --noEmit",
-    "build": "node esbuild.config.mjs && tsc --project tsconfig.json --emitDeclarationOnly --declaration --outDir dist",
+    "build:prod": "node esbuild.config.mjs && tsc --project tsconfig.json --emitDeclarationOnly --declaration --outDir dist",
+    "build:dev": "npm run test:type-check && node esbuild.config.mjs --dev && npm run test:dev",
     "test": "npx vitest run",
-    "prepare": "npm run build"
+    "test:dev": "npm run test && npm run test:server",
+    "test:server": "npx http-server -c-1 __test__/dist/ -o -p 8555",
+    "test:type-check": "tsc --project tsconfig.json --noEmit",
+    "prepare": "npm run build:prod",
+    "prebuild": "node prebuild.js --clean"
   },
   "files": [
     "dist"
   ],
   "dependencies": {
-    "dompurify": "^3.3.1",
-    "fs-extra": "^11.3.3",
-    "glob": "^13.0.4",
+    "@types/jsdom": "^28.0.1",
+    "@types/node": "^25.5.2",
+    "dompurify": "3.4.0",
+    "esbuild": "^0.28.0",
+    "glob": "^13.0.6",
     "gray-matter": "^4.0.3",
-    "highlight.js": "^11.11.1",
-    "jsdom": "^28.1.0",
-    "marked": "^17.0.2"
+    "jsdom": "^29.0.1",
+    "marked": "^17.0.6"
   },
   "devDependencies": {
-    "@types/marked": "^5.0.2",
-    "@types/node": "^25.2.3",
-    "esbuild": "^0.27.3",
-    "typescript": "^5.9.3",
-    "vitest": "^4.0.18"
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "vitest": "^4.1.2"
   }
 }

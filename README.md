@@ -41,7 +41,7 @@ async function someFunction() {
 	let content = await getArticle();
 // content: {
 //  html: parsed markdown (with "marked") sanitized with DOMPurify
-//  raw: raw markdown file (Blank when using file as loader for .md)
+//  raw: raw markdown file (Blank when using file as handlers for .md)
 //  filename: imported file's absolute path
 //  frontmatter: { title, slug } Object containing front-matter
 //

@@ -1,5 +1,5 @@
 // src/lib/interfaces.ts
-import {MarkedOptions} from "marked";
+import type {MarkedOptions} from "marked";
 export interface PluginOptions {
   markedOptions?: MarkedOptions;
   sanitize?:boolean;
@@ -23,14 +23,14 @@ export interface FrontMatter {
 	slug:string;
 	type:string;
 }
-export interface Metadata {
+export interface sitemapData {
 	fileName:string;
 	frontMatter:FrontMatter;
 	location:string;
 	path:string;
 }
 export interface MarkdownManifest {
-	[slug:string]:Metadata;
+	[slug:string]:sitemapData;
 }
 export interface Markdown {
 	filename:string;
