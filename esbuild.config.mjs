@@ -6,7 +6,7 @@ if (isDev) {
 }
 
 const config = {
-  entryPoints: ["./src/index.ts","./src/Plugin.ts","./src/handlers/*.ts", "./src/lib/defaultOptions.json"],
+  entryPoints: ["./src/index.ts","./src/Plugin.ts","./src/handlers/*.ts", "./src/lib/defaultOptions.json","./src/lib/interfaces.ts","./src/lib/util.ts"],
   format:"esm",
   minify:!isDev,
   outdir:"./dist",

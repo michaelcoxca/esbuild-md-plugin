@@ -4,7 +4,7 @@ const dirname:string = import.meta.dirname;
 export function onResolve(esbuild) {
    esbuild.onResolve({filter: /^esbuild-plugin-md-runtime$/}, (args) => {
         return {
-            path:path.join(dirname, "./../virtualmodule/runtime.ts"),
+            path:path.join(dirname, "./../virtualmodule/runtime.js"),
             namespace: "file"
         }
     });
